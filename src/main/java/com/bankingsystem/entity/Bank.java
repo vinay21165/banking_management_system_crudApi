@@ -21,6 +21,10 @@ public class Bank {
 
     @Column(nullable = false, unique = true)
     private String contact;
+    
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "address_id")
+    private Address address;
 
     @OneToMany(mappedBy = "bank", cascade = CascadeType.ALL)
     private List<Account> accounts;
@@ -76,4 +80,14 @@ public class Bank {
     public void setAccounts(List<Account> accounts) {
         this.accounts = accounts;
     }
+
+	public Address getAddress() {
+		return address;
+	}
+
+	public void setAddress(Address address) {
+		this.address = address;
+	}
+    
+    
 }

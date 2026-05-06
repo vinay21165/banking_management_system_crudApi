@@ -1,8 +1,9 @@
 package com.bankingsystem.service;
 
+import com.bankingsystem.dto.ResponseStructure;
 import com.bankingsystem.entity.Bank;
 
 public interface BankService {
 
-    Bank createBank(Bank bank); // method to create bank
+    ResponseStructure<Bank> createBank(Bank bank);
 }
