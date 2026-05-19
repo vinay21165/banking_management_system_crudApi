@@ -7,12 +7,14 @@ import com.bankingsystem.service.BankService;
 
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
 public class BankServiceImpl implements BankService {
 
-    private final BankRepository repo;
+    private final BankRepository repo;  //“This is constructor injection. Spring automatically injects the BankRepository dependency into the service class through the constructor. 
+                                       //  Using final makes the dependency immutable and safer.”
 
     public BankServiceImpl(BankRepository repo) {
         this.repo = repo;
@@ -60,4 +62,61 @@ public class BankServiceImpl implements BankService {
 
         return structure;
     }
+    
+    @Override
+    public ResponseStructure<List<Bank>> getAllBanks(){
+    	List<Bank> banks=repo.findAll();
+    	
+    	ResponseStructure<List<Bank>> structure =
+                new ResponseStructure<>();
+
+        structure.setStatusCode(200);
+        structure.setMessage("All Banks Fetched Successfully");
+        structure.setData(banks);
+
+        return structure;
+    }
+
+	@Override
+	public ResponseStructure<Bank> getBankById(Long bankId) {
+	   Optional<Bank> optionalBank =repo.findById(bankId); //Used to safely handle null values.
+	   
+	   if (optionalBank.isEmpty()) {    //Checks whether bank exists or not.
+		   throw new RuntimeException("Bank Id Not found");
+	   }
+	   Bank bank =optionalBank.get(); //Extracts Bank object from Optional.
+	   ResponseStructure<Bank> structure=new ResponseStructure<>();
+	   structure.setStatusCode(200);
+	   structure.setMessage("Bank Found SuccessFully");
+	   structure.setData(bank);
+	   return structure;
+	}
+
+	@Override
+	public ResponseStructure<String> deleteBank(Long bankId) {
+	      
+		 Optional<Bank> optionalBank =
+		            repo.findById(bankId);
+
+		    if (optionalBank.isEmpty()) {
+		        throw new RuntimeException("Bank Id Not Found");
+		    }
+
+		    // Delete bank
+		    repo.deleteById(bankId);
+
+		    // Create response
+		    ResponseStructure<String> structure =
+		            new ResponseStructure<>();
+
+		    structure.setStatusCode(200);
+		    structure.setMessage("Bank Deleted Successfully");
+		   // structure.setData("Deleted");
+
+		    return structure;
+	}
+
+
+
+	
 }
